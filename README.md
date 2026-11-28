@@ -29,7 +29,7 @@ The portfolio of **Md. Imam Hasan**, a growth marketer for software products: SE
 - Interactions in plain JavaScript (`assets/js/site.js`): flip cards, scroll-filled headings, stacking case cards, draggable stickers, a command palette and a custom cursor.
 - Data in `assets/js/data.js`, pulled from Google Search Console.
 - Accessible: semantic HTML, keyboard-friendly controls, and `prefers-reduced-motion` respected.
-- No cookies and no tracking scripts. YouTube videos load only when you press play, from the privacy-enhanced domain.
+- No cookies. Visits are counted with Cloudflare Web Analytics, which is cookie-free and does not track individual visitors. YouTube videos load only when you press play, from the privacy-enhanced domain.
 - Fast on phones: self-hosted fonts, off-screen sections skipped until needed, no layout work before the first paint.
 - Hosted on Cloudflare Pages; every push to `main` deploys.
 
