@@ -11,7 +11,7 @@ The portfolio of **Md. Imam Hasan**, a growth marketer for software products: SE
 - **Results**: eight highlights as flip cards. Hover or tap a card for the detail, or press **S** (or flip **Expand** in the menu) to open all of them.
 - **What I do**: skills, four case studies with charts drawn from real Google Search Console data, and **My contents**: videos and writing.
 - **About** and **Contact**: background, and five ways to get in touch, after you brew a coffee.
-- Small extras: **Ctrl/Cmd + K** to jump anywhere, draggable stickers, a toolbox that slides past in two crossing bands, and a footer that lights up under the mouse.
+- Small extras: light and dark mode (follows the device, remembers the choice), **Ctrl/Cmd + K** to jump anywhere, draggable stickers, a toolbox that slides past in two crossing bands, and a footer that lights up under the mouse.
 
 ## Case studies
 
@@ -19,8 +19,8 @@ The portfolio of **Md. Imam Hasan**, a growth marketer for software products: SE
 |---|---|---|
 | 01 | [Shopify app growth](https://imamhasan.pages.dev/work/flexsync-shopify-app-growth) | +170% merchants in 12 months; Google impressions 4.2x |
 | 02 | [Black Friday roundup](https://imamhasan.pages.dev/work/black-friday-roundup) | #1 on Google for the season's main search; page views 3.2x |
-| 03 | [Technical SEO & AI search](https://imamhasan.pages.dev/work/technical-seo-ai-search) | +57% indexed pages; 226 AI-answer citations in 30 days |
-| 04 | [AI-assisted video pipeline](https://imamhasan.pages.dev/work/ai-video-pipeline) | Product video from occasional to daily; 10 videos in one week |
+| 03 | [Technical SEO & AI search](https://imamhasan.pages.dev/work/technical-seo-ai-search) | +57% indexed pages; AI-answer citations from 0 to 226 a month |
+| 04 | [AI-assisted video pipeline](https://imamhasan.pages.dev/work/ai-video-pipeline) | Product video from occasional to daily, with fewer support tickets |
 
 ## How it's built
 

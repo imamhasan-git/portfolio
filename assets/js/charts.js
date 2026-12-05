@@ -122,7 +122,7 @@
       const px = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) * (W / r.width);
       const i = Math.max(0, Math.min(n - 1, Math.round(((px - m.l) / (W - m.l - m.r)) * (n - 1))));
       hl.setAttribute('x1', x(i)); hl.setAttribute('x2', x(i)); hl.setAttribute('opacity', 1);
-      let rows = `<div style="color:#93a5bf;margin-bottom:3px">${o.tipLabel ? o.tipLabel(o.labels[i]) : o.labels[i]}</div>`;
+      let rows = `<div style="color:var(--muted);margin-bottom:3px">${o.tipLabel ? o.tipLabel(o.labels[i]) : o.labels[i]}</div>`;
       let topY = H;
       o.series.forEach((s, k) => {
         const v = s.values[i];

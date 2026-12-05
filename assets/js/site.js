@@ -532,17 +532,72 @@
     invert: true, yMin: 5, yMax: 32, height: 200, margin: { t: 10, r: 6, b: 24, l: 6 }, xEvery: 12, xFormat: md, tipLabel: md,
     format: (v) => 'pos ' + v.toFixed(1),
   }));
-  card('viz-seo', (h) => C.bars(h, {
-    height: 190, groups: [
-      { label: 'Indexed pages', before: 246, after: 387 },
-      { label: 'Crawled, not indexed', before: 616, after: 213 },
-    ],
-  }));
-  card('viz-video', (h) => C.bars(h, {
-    height: 190, groups: [
-      { label: 'Short: typical lifetime views', before: 400, after: 700, fmt: (v) => (v === 400 ? '100-400' : '~700') },
-    ],
-  }));
+  /* Count a number up from zero (used by the case-card visuals). */
+  const tick = (n) => { const to = +n.dataset.to, pre = n.dataset.pre || "", t0 = performance.now(), dur = 1200;
+    const step = (t) => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); n.textContent = pre + Math.round(to * e); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step); };
+
+  /* Technical SEO card: a Search Console style coverage view (shape taken from the real report). */
+  card('viz-seo', (h) => {
+    const ix = [280, 284, 290, 291, 296, 300, 305, 309, 312, 318, 320, 326, 331, 338, 345, 349, 356, 362, 366, 371, 375, 380, 384, 387];
+    const nx = [1050, 1035, 1030, 1028, 1010, 1000, 985, 965, 958, 950, 945, 930, 910, 900, 880, 862, 860, 835, 828, 822, 830, 838, 842, 845];
+    const W = 600, H = 110, n = ix.length, gap = 4, bw = (W - gap * (n - 1)) / n, max = 1500;
+    let bars = '';
+    ix.forEach((v, i) => {
+      const x = (i * (bw + gap)).toFixed(1), hi = (v / max) * (H - 14), hn = (nx[i] / max) * (H - 14);
+      bars += `<g class="gb" style="--k:${i}"><rect class="nx" x="${x}" y="${(H - 14 - hn - hi).toFixed(1)}" width="${bw.toFixed(1)}" height="${hn.toFixed(1)}"/><rect class="ix" x="${x}" y="${(H - 14 - hi).toFixed(1)}" width="${bw.toFixed(1)}" height="${hi.toFixed(1)}"/></g>`;
+    });
+    h.innerHTML = `<div class="gsc">
+      <div class="gsc-tiles">
+        <div class="gsc-tile ok"><small>Indexed</small><b><span class="cnt" data-to="387">387</span><i>from 246</i></b></div>
+        <div class="gsc-tile no"><small>Crawled, not indexed</small><b>213<i>from 616</i></b></div>
+      </div>
+      <div class="gsc-chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Indexed pages rising from about 280 to 387 between July and October 2026">${bars}<text class="lab" x="0" y="${H - 2}">23 Jul</text><text class="lab" x="${W}" y="${H - 2}" text-anchor="end">2 Oct 2026</text></svg></div>
+    </div>`;
+    const svg = h.querySelector('svg');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      svg.querySelectorAll('.gb').forEach((g) => { g.style.transformOrigin = `0 ${H - 14}px`; g.style.transform = 'scaleY(0)'; });
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.disconnect(); h.querySelectorAll('.cnt').forEach(tick);
+        svg.querySelectorAll('.gb').forEach((g, i) => { g.style.transition = `transform .7s cubic-bezier(.2,.8,.2,1) ${i * 35}ms`; g.style.transform = 'scaleY(1)'; });
+      }), { threshold: 0.3 });
+      io.observe(h);
+    }
+  });
+
+  /* Video card: the FlexTable Short, and every upload to the WPPOOL channel since July (public publish dates). */
+  card('viz-video', (h) => {
+    const up = { '2026-06-30': 1, '2026-07-04': 1, '2026-07-07': 1, '2026-07-08': 1, '2026-07-14': 2, '2026-07-21': 1, '2026-08-02': 1, '2026-08-06': 1, '2026-08-08': 2, '2026-08-24': 2, '2026-08-31': 1, '2026-10-04': 1, '2026-10-07': 1, '2026-10-13': 1, '2026-10-15': 1, '2026-10-17': 2, '2026-10-18': 1, '2026-10-25': 2, '2026-10-26': 1, '2026-10-27': 1, '2026-10-31': 1, '2026-11-07': 2, '2026-11-09': 1, '2026-11-15': 1, '2026-11-16': 2, '2026-11-17': 10, '2026-11-19': 3, '2026-11-20': 1, '2026-11-23': 1, '2026-11-24': 2, '2026-11-25': 2, '2026-11-26': 2, '2026-11-30': 3, '2026-12-01': 4, '2026-12-02': 3, '2026-12-03': 1, '2026-12-04': 1 };
+    const start = Date.UTC(2026, 5, 29), end = Date.UTC(2026, 11, 4), day = 864e5;
+    const weeks = Math.ceil((end - start) / day / 7) + 0, cs = 11, gp = 3, top = 14;
+    const W = weeks * (cs + gp), H = top + 7 * (cs + gp);
+    const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    let cells = '', labs = '', lastM = -1, markX = 0;
+    for (let t = start; t <= end; t += day) {
+      const d = new Date(t), i = Math.round((t - start) / day), w = Math.floor(i / 7), r = i % 7;
+      const k = d.toISOString().slice(0, 10), v = up[k] || 0;
+      const cls = v === 0 ? 'c0' : v === 1 ? 'c1' : v <= 2 ? 'c2' : 'c3';
+      cells += `<rect class="${cls}" x="${w * (cs + gp)}" y="${top + r * (cs + gp)}" width="${cs}" height="${cs}" rx="2.5" style="--k:${w}"><title>${d.getUTCDate()} ${mon[d.getUTCMonth()]}: ${v} upload${v === 1 ? '' : 's'}</title></rect>`;
+      if (d.getUTCDate() <= 7 && r === 0 && d.getUTCMonth() !== lastM) { lastM = d.getUTCMonth(); labs += `<text class="lab" x="${w * (cs + gp)}" y="9">${mon[lastM]}</text>`; }
+      if (k === '2026-10-01') markX = w * (cs + gp) - gp / 2;
+    }
+    h.innerHTML = `<div class="vid">
+      <div class="vid-phone"><img src="/assets/img/v-4aIoqjxw9wY.webp" alt="" loading="lazy"><span class="play"></span><span class="vc"><span class="cnt" data-to="700" data-pre="~">~700</span><small>views · 3 days</small></span></div>
+      <div class="vid-cal"><svg viewBox="-2 0 ${W + 4} ${H + 2}" role="img" aria-label="Uploads per day to the WPPOOL YouTube channel, July to December 2026: a few a month until October, near daily since mid-November">${labs}${cells}<line class="mark" x1="${markX}" x2="${markX}" y1="${top - 3}" y2="${H}"/></svg>
+        <div class="vid-cal-key"><span>Uploads per day, WPPOOL channel</span><span>Pipeline from Oct</span></div></div>
+    </div>`;
+    const svg = h.querySelector('svg');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      svg.querySelectorAll('rect').forEach((c) => { c.style.opacity = 0; });
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.disconnect(); h.querySelectorAll('.cnt').forEach(tick);
+        svg.querySelectorAll('rect').forEach((c) => { c.style.transition = `opacity .35s ${(+c.style.getPropertyValue('--k')) * 45}ms`; c.style.opacity = 1; });
+      }), { threshold: 0.3 });
+      io.observe(h);
+    }
+  });
 
   card('chart-flexsync', (h) => {
     const draw = (metric) => {
@@ -584,12 +639,27 @@
     height: 330, groups: [
       { label: 'Indexed pages', before: 246, after: 387, delta: '+57%' },
       { label: 'Crawled, not indexed', before: 616, after: 213, delta: '-65%' },
-      { label: 'AI citations, app content (30 days)', before: 90, after: 190, delta: '2.1x' },
+      { label: 'AI citations, two sites (30 days)', before: 0, after: 226 },
     ],
   }));
   card('chart-video', (h) => C.bars(h, {
     height: 300, groups: [
-      { label: 'Typical Short (lifetime) vs best Short (first 3 days)', before: 400, after: 700, fmt: (v) => (v === 400 ? '100-400' : '~700'), delta: 'views' },
+      { label: 'Typical Short (lifetime) vs FlexTable Short (first 3 days)', before: 400, after: 700, fmt: (v) => (v === 400 ? '100-400' : '~700'), delta: 'views' },
     ],
+  }));
+})();
+
+/* ---------- Light / dark toggle: remembers the visitor's choice ---------- */
+(function () {
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const paint = () => { if (meta) meta.setAttribute('content', root.dataset.theme === 'light' ? '#f5f7fb' : '#060c16'); };
+  paint();
+  document.querySelectorAll('.theme-btn').forEach((b) => b.addEventListener('click', () => {
+    root.classList.add('theme-swap');
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+    paint();
+    setTimeout(() => root.classList.remove('theme-swap'), 400);
   }));
 })();
